@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "description": "",
+  "name": "Bloom",
+  "description": "Una red social premium, elegante y vibrante para conectar personas, compartir momentos y florecer juntos 🌸",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

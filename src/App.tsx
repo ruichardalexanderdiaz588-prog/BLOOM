@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { auth } from './lib/firebase';
 import { onAuthStateChanged } from 'firebase/auth';
@@ -52,7 +52,7 @@ export default function App() {
   </div>;
 
   return (
-    <BrowserRouter>
+    <HashRouter>
       <Toaster position="top-center" 
         toastOptions={{
           style: {
@@ -84,6 +84,6 @@ export default function App() {
           <Route path="/chat/:id" element={user ? <ChatView /> : <Navigate to="/" />} />
         </Routes>
       )}
-    </BrowserRouter>
+    </HashRouter>
   );
 }
