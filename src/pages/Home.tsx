@@ -284,17 +284,41 @@ Generado por Bloom - Hecho con Amor 🌸`;
     toast.success("¡Publicación exportada con éxito!");
   };
 
-  const handleShare = (postId: string) => {
+  const handleShare = async (postId: string) => {
     const url = `${window.location.origin}/post/${postId}`;
+    const textToShare = 'Mira mi publicación en BLOOM😍✨️';
+    
     if (navigator.share) {
-      navigator.share({
-        title: 'Bloom',
-        text: 'Mira mi publicación en BLOOM😍✨️',
-        url: url
-      }).catch(console.error);
+      try {
+        await navigator.share({
+          title: 'Bloom',
+          text: textToShare,
+          url: url
+        });
+        toast.success("¡Compartido con éxito!");
+      } catch (err: any) {
+        console.warn('Sharing error or cancel:', err);
+        // AbortError is triggered when user cancels the native share dialog.
+        // It's completely normal, but we should inform the user or copy anyway to assist them.
+        if (err.name === 'AbortError') {
+          toast('Envío cancelado', { icon: '🌸' });
+        } else {
+          // Under security frames or unsupported browsers, share might fail with NotAllowedError, etc.
+          try {
+            await navigator.clipboard.writeText(`${textToShare} ${url}`);
+            toast.success("Enlace copiado al portapapeles");
+          } catch (clipErr) {
+            toast.error("Error al copiar el enlace");
+          }
+        }
+      }
     } else {
-      navigator.clipboard.writeText(`Mira mi publicación en BLOOM😍✨️ ${url}`);
-      toast.success("Enlace copiado al portapapeles");
+      try {
+        await navigator.clipboard.writeText(`${textToShare} ${url}`);
+        toast.success("Enlace copiado al portapapeles");
+      } catch (clipErr) {
+        toast.error("Error al copiar el enlace");
+      }
     }
   };
 
