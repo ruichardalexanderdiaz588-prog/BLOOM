@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { supabase, uploadMedia } from '../lib/supabase';
 import { auth, signOut } from '../lib/firebase';
 import { useStore } from '../store';
-import { Settings, LogOut, Wrench, Shield, Ban, Lock, FileText, Info, Camera } from 'lucide-react';
+import { Settings, LogOut, Wrench, Shield, Ban, Lock, FileText, Info, Camera, MapPin } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
@@ -172,6 +172,20 @@ export default function Profile() {
             <label className="block text-sm font-bold text-gray-700 mb-1">Biografía</label>
             <textarea value={editForm.bio || ''} onChange={e => setEditForm({...editForm, bio: e.target.value})} className="w-full border-gray-300 rounded-xl p-2 bg-gray-50 h-24" />
           </div>
+          <div>
+            <label className="block text-sm font-bold text-gray-700 mb-1 flex items-center gap-1.5">
+              <MapPin className="w-4 h-4 text-pink-500" />
+              Ubicación (Ciudad/País)
+            </label>
+            <input 
+              type="text" 
+              value={editForm.country || ''} 
+              onChange={e => setEditForm({...editForm, country: e.target.value})} 
+              placeholder="Ej: Santo Domingo, DO 🇩🇴" 
+              className="w-full border-gray-300 rounded-xl p-2 bg-gray-50" 
+            />
+            <p className="text-[10px] text-gray-400 font-bold mt-1">Escribe tu ciudad o país para que otros puedan encontrarte en el mapa con estilo premium.</p>
+          </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-bold text-gray-700 mb-1">Fecha de nacimiento</label>
@@ -248,7 +262,14 @@ export default function Profile() {
         </div>
         <div className="mt-3">
           <h1 className="text-2xl font-black text-gray-900">{profile.display_name}</h1>
-          <p className="text-gray-500 font-medium">@{profile.username}</p>
+          <div className="flex items-center gap-2 flex-wrap">
+            <p className="text-gray-500 font-medium">@{profile.username}</p>
+            <span className="text-gray-300">•</span>
+            <div className="flex items-center gap-1 text-xs text-gray-500 font-bold bg-stone-100 px-2.5 py-1 rounded-full border border-stone-200/40">
+              <MapPin className="w-3 h-3 text-pink-500" />
+              <span>{profile.country || 'Planeta Tierra 🌍'}</span>
+            </div>
+          </div>
           <p className="mt-3 text-gray-800">{profile.bio}</p>
           
           <div className="flex flex-wrap gap-2 mt-4">

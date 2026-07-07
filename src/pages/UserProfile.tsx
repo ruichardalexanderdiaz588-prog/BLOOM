@@ -85,7 +85,7 @@ export default function UserProfile() {
           <p className="text-pink-500 font-bold">@{profile.username}</p>
           
           <div className="flex items-center text-gray-500 text-sm mt-3 font-semibold bg-gray-50 inline-flex px-3 py-1.5 rounded-lg border border-gray-100">
-            <MapPin className="w-4 h-4 mr-1.5 text-pink-400" /> {profile.country || 'Ubicación oculta'}
+            <MapPin className="w-4 h-4 mr-1.5 text-pink-400" /> {profile.country && profile.country !== 'Desconocido' ? profile.country : 'Planeta Tierra 🌍'}
           </div>
 
           <p className="mt-5 text-gray-800 text-[15px] font-medium leading-relaxed">{profile.bio}</p>

@@ -324,14 +324,75 @@ Generado por Bloom - Hecho con Amor 🌸`;
 
   const loadComments = async (postId: string) => {
     try {
-      const { data } = await supabase
+      // 1. Intentar con relación explícita alias 'profiles:user_id'
+      const { data, error } = await supabase
         .from('comments')
         .select(`*, profiles:user_id ( id, username, display_name, avatar_url )`)
         .eq('post_id', postId)
         .order('created_at', { ascending: true });
-      setComments(data || []);
+      
+      if (!error && data) {
+        setComments(data);
+        return;
+      }
+      
+      console.warn("loadComments Intento 1 falló, intentando alternativa 2 (profiles sin alias):", error?.message);
+
+      // 2. Intentar con relación 'profiles' sin alias
+      const { data: data2, error: error2 } = await supabase
+        .from('comments')
+        .select(`*, profiles ( id, username, display_name, avatar_url )`)
+        .eq('post_id', postId)
+        .order('created_at', { ascending: true });
+
+      if (!error2 && data2) {
+        // Adaptar la estructura si es necesario
+        const formatted = data2.map((c: any) => ({
+          ...c,
+          profiles: c.profiles || { id: c.user_id, display_name: 'Usuario de Bloom', username: 'user' }
+        }));
+        setComments(formatted);
+        return;
+      }
+
+      console.warn("loadComments Intento 2 falló, recurriendo a extracción manual a prueba de fallos:", error2?.message);
+
+      // 3. Extracción manual (A prueba de fallos absoluta): Obtener comentarios directamente y luego resolver perfiles
+      const { data: data3, error: error3 } = await supabase
+        .from('comments')
+        .select(`*`)
+        .eq('post_id', postId)
+        .order('created_at', { ascending: true });
+
+      if (error3 || !data3) {
+        throw error3 || new Error("Imposible cargar comentarios desde la tabla.");
+      }
+
+      if (data3.length === 0) {
+        setComments([]);
+        return;
+      }
+
+      const userIds = Array.from(new Set(data3.map((c: any) => c.user_id)));
+      const { data: profilesData } = await supabase
+        .from('profiles')
+        .select('id, username, display_name, avatar_url')
+        .in('id', userIds);
+
+      const profilesMap = (profilesData || []).reduce((acc: any, p: any) => {
+        acc[p.id] = p;
+        return acc;
+      }, {});
+
+      const enrichedComments = data3.map((c: any) => ({
+        ...c,
+        profiles: profilesMap[c.user_id] || { id: c.user_id, display_name: 'Usuario de Bloom', username: 'bloom_user' }
+      }));
+
+      setComments(enrichedComments);
     } catch (e) {
-      console.error(e);
+      console.error("Error definitivo cargando comentarios:", e);
+      toast.error("Error al cargar los comentarios");
     }
   };
 

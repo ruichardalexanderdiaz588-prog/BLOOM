@@ -167,8 +167,8 @@ export default function Connect() {
                 <h3 className="font-bold text-gray-900 line-clamp-1">{u.display_name}</h3>
                 
                 <div className="mt-auto pt-3 flex items-center justify-center text-xs text-gray-400">
-                  <MapPin className="w-3 h-3 mr-1" />
-                  {distance !== null ? `${distance} km` : (u.country || 'Oculto')}
+                  <MapPin className="w-3 h-3 mr-1 text-pink-500" />
+                  {distance !== null ? `${distance} km` : (u.country && u.country !== 'Desconocido' ? u.country : 'Planeta Tierra 🌍')}
                 </div>
               </button>
             );
@@ -217,7 +217,7 @@ export default function Connect() {
                 <div className="w-full bg-white rounded-2xl p-4 shadow-sm border border-pink-100 flex flex-col items-center gap-3">
                   <div className="flex items-center text-gray-700 font-semibold text-sm">
                     <MapPin className="w-4 h-4 mr-1 text-pink-500" /> 
-                    {selectedUser.country || 'Ubicación oculta'}
+                    {selectedUser.country && selectedUser.country !== 'Desconocido' ? selectedUser.country : 'Planeta Tierra 🌍'}
                   </div>
                   
                   {myLoc && selectedUser.lat && selectedUser.lng && (
